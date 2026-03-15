@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Store</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --background-color: #ffffff;
+            --text-color: #212529;
+            --border-color: #dee2e6;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        /* General Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px 0;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: var(--light-color);
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-icon .badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+
+        /* Main Content & Routing */
+        main {
+            flex-grow: 1;
+        }
+
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+
+        /* Home Page: Product Grid */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .search-bar, .sort-dropdown {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        #product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .product-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+        
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--background-color);
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #fff;
+            background-color: var(--primary-color);
+        }
+
+        /* Chat Modal */
+        #chat-modal .modal-content {
+             height: 70vh;
+             display: flex;
+             flex-direction: column;
+        }
+        #chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        #chat-form {
+            display: flex;
+        }
+        #chat-input {
+             flex-grow: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <a href="#home" class="logo">ShopZen</a>
+            <nav>
+                <ul id="nav-links">
+                    <!-- Links will be dynamically inserted here -->
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Pages will be dynamically rendered here -->
+        <div id="home" class="page">
+            <h2>Our Products</h2>
+            <div class="controls">
+                <input type="text" id="search-bar" class="search-bar" placeholder="Search products...">
+                <select id="sort-dropdown" class="sort-dropdown">
+                    <option value="default">Sort by</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name-asc">Name: A-Z</option>
+                    <option value="name-desc">Name: Z-A</option>
+                </select>
+            </div>
+            <div id="product-grid"></div>
+        </div>
+        <div id="wishlist" class="page"><h2>My Wishlist</h2><div id="wishlist-items"></div></div>
+        <div id="cart" class="page"><h2>My Cart</h2><div id="cart-items"></div><button id="checkout-btn" class="btn">Checkout</button></div>
+        <div id="orders" class="page"><h2>My Orders</h2><div id="order-list"></div></div>
+        <div id="profile" class="page"><h2>My Profile</h2><div id="profile-details"></div></div>
+        <div id="about" class="page"><h2>About Us</h2><p>Welcome to ShopZen, your number one source for all things amazing. We're dedicated to giving you the very best of products, with a focus on quality, customer service and uniqueness.</p></div>
+        <div id="contact" class="page">
+            <h2>Contact Us</h2>
+            <p>Get in touch with us through the following channels:</p>
+            <p><strong>Email:</strong> qaswarmagsi2@gmail.com</p>
+            <p><strong>WhatsApp:</strong> <a href="https://wa.me/923128658128" target="_blank" class="btn">Chat on WhatsApp</a></p>
+            <h3>Send us a Message</h3>
+            <form id="contact-form">
+                <div class="form-group">
+                    <label for="contact-name">Name</label>
+                    <input type="text" id="contact-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-email">Email</label>
+                    <input type="email" id="contact-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-message">Message</label>
+                    <textarea id="contact-message" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn">Submit</button>
+            </form>
+        </div>
+    </main>
+    
+    <!-- Modals -->
+    <div id="product-modal" class="modal"><div class="modal-content"></div></div>
+    <div id="auth-modal" class="modal"><div class="modal-content"></div></div>
+    <div id="checkout-modal" class="modal"><div class="modal-content"></div></div>
+    <div id="chat-modal" class="modal"><div class="modal-content"></div></div>
+
+    <script type="module">
+        // Firebase SDK imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, set, get, onValue, push, child } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        const firebaseConfig = {
+  apiKey: "AIzaSyDIhflki37tT1KnMib1Qo6EPyZk3F530E8",
+  authDomain: "store-eb5f5.firebaseapp.com",
+  databaseURL: "https://store-eb5f5-default-rtdb.firebaseio.com",
+  projectId: "store-eb5f5",
+  storageBucket: "store-eb5f5.firebasestorage.app",
+  messagingSenderId: "273589460886",
+  appId: "1:273589460886:web:2d51286606ce2ae1dec7b7"
+};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Global State
+        let allProducts = [];
+        let currentUser = null;
+
+        // Routing
+        const pages = document.querySelectorAll('.page');
+        function handleRouteChange() {
+            const hash = window.location.hash || '#home';
+            pages.forEach(page => page.classList.toggle('active', page.id === hash.substring(1)));
+        }
+        window.addEventListener('hashchange', handleRouteChange);
+        window.addEventListener('load', handleRouteChange);
+
+        // Auth State Management
+        onAuthStateChanged(auth, user => {
+            currentUser = user;
+            updateNav();
+            if (user) {
+                mergeLocalDataToFirebase();
+                loadWishlist();
+                loadCart();
+                loadOrders();
+                loadProfile();
+            } else {
+                loadWishlist(); // from localStorage
+                loadCart(); // from localStorage
+            }
+        });
+
+        // Navigation
+        function updateNav() {
+            const navLinks = document.getElementById('nav-links');
+            const wishlistCount = getLocalData('wishlist').length;
+            const cartCount = getLocalData('cart').length;
+            
+            let links = `
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li>
+                    <a href="#wishlist" class="nav-icon">
+                        ❤️ Wishlist <span class="badge" id="wishlist-badge">${wishlistCount}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#cart" class="nav-icon">
+                        🛒 Cart <span class="badge" id="cart-badge">${cartCount}</span>
+                    </a>
+                </li>
+            `;
+
+            if (currentUser) {
+                links += `
+                    <li><a href="#orders">Orders</a></li>
+                    <li><a href="#profile">Profile</a></li>
+                    <li><a href="#" id="logout-btn">Logout</a></li>
+                `;
+            } else {
+                links += `<li><a href="#" id="login-btn">Login</a></li>`;
+            }
+            navLinks.innerHTML = links;
+        }
+
+        // Product Management
+        async function fetchProducts() {
+            const productsRef = ref(db, 'products');
+            const snapshot = await get(productsRef);
+            if (snapshot.exists()) {
+                allProducts = Object.entries(snapshot.val()).map(([id, data]) => ({ id, ...data }));
+                renderProducts(allProducts);
+            }
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card" data-id="${p.id}">
+                    <img src="${p.imageUrl}" alt="${p.name}">
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <p>$${p.price}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Wishlist & Cart
+        function getLocalData(key) {
+            return JSON.parse(localStorage.getItem(key)) || [];
+        }
+        
+        async function setData(key, data) {
+            if(currentUser){
+                await set(ref(db, `users/${currentUser.uid}/${key}`), data);
+            } else {
+                localStorage.setItem(key, JSON.stringify(data));
+            }
+            updateBadge(key);
+        }
+
+        async function addTo(key, item) {
+            let data = await getData(key);
+            if (!data.find(d => d.id === item.id)) {
+                data.push(item);
+                await setData(key, data);
+            }
+        }
+        
+        async function removeFrom(key, itemId) {
+            let data = await getData(key);
+            data = data.filter(d => d.id !== itemId);
+            await setData(key, data);
+            if(key === 'wishlist') loadWishlist();
+            if(key === 'cart') loadCart();
+        }
+
+        async function getData(key) {
+            if (currentUser) {
+                const snapshot = await get(ref(db, `users/${currentUser.uid}/${key}`));
+                return snapshot.val() || [];
+            }
+            return getLocalData(key);
+        }
+        
+        function updateBadge(key) {
+             const badge = document.getElementById(`${key}-badge`);
+             if (badge) {
+                getData(key).then(data => badge.textContent = data.length);
+             }
+        }
+        
+        async function loadWishlist() {
+            const items = await getData('wishlist');
+            document.getElementById('wishlist-items').innerHTML = items.map(item => `<div>${item.name} <button onclick="window.app.removeFrom('wishlist', '${item.id}')">Remove</button></div>`).join('');
+            updateBadge('wishlist');
+        }
+        
+        async function loadCart() {
+            const items = await getData('cart');
+            document.getElementById('cart-items').innerHTML = items.map(item => `<div>${item.name} - $${item.price} <button onclick="window.app.removeFrom('cart', '${item.id}')">Remove</button></div>`).join('');
+             updateBadge('cart');
+        }
+
+        async function mergeLocalDataToFirebase() {
+             const localWishlist = getLocalData('wishlist');
+             const localCart = getLocalData('cart');
+
+             if(localWishlist.length > 0) {
+                const firebaseWishlist = await getData('wishlist');
+                const mergedWishlist = [...firebaseWishlist, ...localWishlist.filter(lw => !firebaseWishlist.find(fw => fw.id === lw.id))];
+                await setData('wishlist', mergedWishlist);
+                localStorage.removeItem('wishlist');
+             }
+             if(localCart.length > 0) {
+                 const firebaseCart = await getData('cart');
+                 const mergedCart = [...firebaseCart, ...localCart.filter(lc => !firebaseCart.find(fc => fc.id === lc.id))];
+                 await setData('cart', mergedCart);
+                 localStorage.removeItem('cart');
+             }
+             loadWishlist();
+             loadCart();
+        }
+        
+        // Modals
+        const modals = document.querySelectorAll('.modal');
+        function showModal(id, content = '') {
+            const modal = document.getElementById(id);
+            if(content) modal.querySelector('.modal-content').innerHTML = content;
+            modal.classList.add('active');
+        }
+        
+        function hideModals() {
+            modals.forEach(m => m.classList.remove('active'));
+        }
+
+        modals.forEach(modal => {
+             modal.addEventListener('click', e => {
+                 if (e.target === modal || e.target.classList.contains('modal-close')) {
+                     hideModals();
+                 }
+             });
+        });
+
+        // Event Listeners
+        document.addEventListener('click', async e => {
+            // Auth buttons
+            if (e.target.id === 'login-btn') showAuthModal();
+            if (e.target.id === 'logout-btn') signOut(auth);
+            if (e.target.id === 'checkout-btn') showCheckoutModal();
+            
+            // Product interaction
+            const productCard = e.target.closest('.product-card');
+            if (productCard) showProductModal(productCard.dataset.id);
+
+            if (e.target.id === 'add-to-wishlist') {
+                const product = allProducts.find(p => p.id === e.target.dataset.id);
+                await addTo('wishlist', product);
+                alert(`${product.name} added to wishlist!`);
+            }
+            if (e.target.id === 'add-to-cart') {
+                const product = allProducts.find(p => p.id === e.target.dataset.id);
+                await addTo('cart', product);
+                alert(`${product.name} added to cart!`);
+            }
+            if (e.target.id === 'chat-with-admin-btn') {
+                 showChatModal(e.target.dataset.id, e.target.dataset.name);
+            }
+        });
+        
+        // Search & Sort
+        document.getElementById('search-bar').addEventListener('input', e => {
+             const searchTerm = e.target.value.toLowerCase();
+             const filtered = allProducts.filter(p => p.name.toLowerCase().includes(searchTerm));
+             renderProducts(filtered);
+        });
+        document.getElementById('sort-dropdown').addEventListener('change', e => {
+            const sorted = [...allProducts].sort((a,b) => {
+                switch(e.target.value){
+                    case 'price-asc': return a.price - b.price;
+                    case 'price-desc': return b.price - a.price;
+                    case 'name-asc': return a.name.localeCompare(b.name);
+                    case 'name-desc': return b.name.localeCompare(a.name);
+                    default: return 0;
+                }
+            });
+            renderProducts(sorted);
+        });
+
+        // Modal Content Functions
+        function showProductModal(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            const content = `
+                <span class="modal-close">&times;</span>
+                <img src="${product.imageUrl}" alt="${product.name}" style="width:100%; height:auto;">
+                <h2>${product.name}</h2>
+                <p>${product.description}</p>
+                <h3>$${product.price}</h3>
+                <button id="add-to-cart" data-id="${product.id}" class="btn">Add to Cart</button>
+                <button id="add-to-wishlist" data-id="${product.id}" class="btn">Add to Wishlist</button>
+                <button id="chat-with-admin-btn" data-id="${product.id}" data-name="${product.name}" class="btn">Chat with Admin</button>
+            `;
+            showModal('product-modal', content);
+        }
+
+        function showAuthModal() {
+            const content = `
+                <span class="modal-close">&times;</span>
+                <form id="auth-form">
+                    <h3>Login / Register</h3>
+                    <div class="form-group">
+                        <label for="auth-email">Email</label>
+                        <input type="email" id="auth-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="auth-password">Password</label>
+                        <input type="password" id="auth-password" required>
+                    </div>
+                    <button type="submit" class="btn">Submit</button>
+                </form>
+            `;
+            showModal('auth-modal', content);
+        }
+        
+        async function showCheckoutModal() {
+             const cartItems = await getData('cart');
+             if(cartItems.length === 0) {
+                 alert("Your cart is empty!");
+                 return;
+             }
+             const content = `
+                <span class="modal-close">&times;</span>
+                <form id="checkout-form">
+                    <h3>Checkout</h3>
+                    <h4>Order Details</h4>
+                    ${cartItems.map(item => `<p>${item.name} - $${item.price}</p>`).join('')}
+                    <hr>
+                    <div class="form-group"><label>Name</label><input type="text" id="checkout-name" required></div>
+                    <div class="form-group"><label>Phone Number</label><input type="tel" id="checkout-phone" required></div>
+                    <div class="form-group"><label>Email</label><input type="email" id="checkout-email" value="${currentUser?.email || ''}" required></div>
+                    <div class="form-group"><label>Address</label><input type="text" id="checkout-address" required></div>
+                    <div class="form-group"><label>House Number</label><input type="text" id="checkout-house" required></div>
+                    <div class="form-group"><label>Country</label><input type="text" id="checkout-country" required></div>
+                    <button type="submit" class="btn">Submit Order</button>
+                </form>
+            `;
+            showModal('checkout-modal', content);
+        }
+        
+        // Form Submissions
+        document.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (e.target.id === 'auth-form') {
+                const email = document.getElementById('auth-email').value;
+                const password = document.getElementById('auth-password').value;
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } catch (error) {
+                    if (error.code === 'auth/user-not-found') {
+                        await createUserWithEmailAndPassword(auth, email, password);
+                    } else {
+                        alert(error.message);
+                    }
+                }
+                hideModals();
+            }
+            if(e.target.id === 'contact-form'){
+                const message = {
+                    name: document.getElementById('contact-name').value,
+                    email: document.getElementById('contact-email').value,
+                    message: document.getElementById('contact-message').value,
+                    date: new Date().toISOString()
+                };
+                await set(push(ref(db, 'messages')), message);
+                alert("Message sent!");
+                e.target.reset();
+            }
+            if(e.target.id === 'checkout-form'){
+                 const cartItems = await getData('cart');
+                 const order = {
+                    userId: currentUser.uid,
+                    userEmail: currentUser.email,
+                    products: cartItems,
+                    totalPrice: cartItems.reduce((sum, item) => sum + item.price, 0),
+                    details: {
+                        name: document.getElementById('checkout-name').value,
+                        phone: document.getElementById('checkout-phone').value,
+                        email: document.getElementById('checkout-email').value,
+                        address: document.getElementById('checkout-address').value,
+                        house: document.getElementById('checkout-house').value,
+                        country: document.getElementById('checkout-country').value,
+                    },
+                    date: new Date().toISOString(),
+                    status: 'Pending'
+                 };
+                 await set(push(ref(db, 'orders')), order);
+                 await setData('cart', []); // Clear cart
+                 hideModals();
+                 alert('Order placed successfully!');
+                 window.location.hash = '#orders';
+            }
+        });
+        
+        // Logged-in user functions
+        async function loadOrders() {
+            if(!currentUser) return;
+            onValue(ref(db, 'orders'), (snapshot) => {
+                 const allOrders = [];
+                 snapshot.forEach(child => {
+                    const order = { id: child.key, ...child.val() };
+                    if(order.userId === currentUser.uid) {
+                        allOrders.push(order);
+                    }
+                 });
+                 document.getElementById('order-list').innerHTML = allOrders.map(o => `
+                    <div>
+                        <h4>Order ID: ${o.id}</h4>
+                        <p>Date: ${new Date(o.date).toLocaleDateString()}</p>
+                        <p>Status: ${o.status}</p>
+                        <p>Total: $${o.totalPrice}</p>
+                    </div><hr>
+                 `).join('');
+            });
+        }
+        
+        async function loadProfile() {
+            if(!currentUser) return;
+            document.getElementById('profile-details').innerHTML = `<p>Email: ${currentUser.email}</p>`;
+        }
+        
+        // Chat System
+        let currentChatId = null;
+        function showChatModal(productId, productName) {
+            if (!currentUser) {
+                alert("Please log in to chat with an admin.");
+                return;
+            }
+            currentChatId = `${currentUser.uid}_${productId}`;
+            const content = `
+                <span class="modal-close">&times;</span>
+                <h3>Chat about: ${productName}</h3>
+                <div id="chat-messages"></div>
+                <form id="chat-form">
+                    <input type="text" id="chat-input" placeholder="Type a message..." required>
+                    <button type="submit" class="btn">Send</button>
+                </form>
+            `;
+            showModal('chat-modal', content);
+            listenToChatMessages();
+        }
+
+        function listenToChatMessages() {
+            const messagesRef = ref(db, `chats/${currentChatId}/messages`);
+            onValue(messagesRef, (snapshot) => {
+                const messagesDiv = document.getElementById('chat-messages');
+                messagesDiv.innerHTML = '';
+                if(snapshot.exists()){
+                    snapshot.forEach(child => {
+                        const msg = child.val();
+                        const p = document.createElement('p');
+                        p.textContent = `${msg.sender}: ${msg.text}`;
+                        messagesDiv.appendChild(p);
+                    });
+                }
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+        }
+
+        document.addEventListener('submit', async e => {
+            if(e.target.id === 'chat-form') {
+                e.preventDefault();
+                const text = document.getElementById('chat-input').value;
+                if(!text.trim()) return;
+
+                const message = {
+                    sender: 'user',
+                    text,
+                    timestamp: new Date().toISOString()
+                };
+                
+                const chatMetaRef = ref(db, `chats/${currentChatId}`);
+                await set(child(chatMetaRef, 'userId'), currentUser.uid);
+                await set(child(chatMetaRef, 'productId'), currentChatId.split('_')[1]);
+                
+                const messagesRef = ref(db, `chats/${currentChatId}/messages`);
+                await push(messagesRef, message);
+
+                document.getElementById('chat-input').value = '';
+            }
+        });
+
+
+        // Global access for inline event handlers
+        window.app = {
+            removeFrom
+        };
+
+        // Initial Load
+        fetchProducts();
+        updateNav();
+    </script>
+</body>
+</html>
